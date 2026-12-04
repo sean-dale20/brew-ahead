@@ -31,10 +31,6 @@ export function timeStringToDate(timeString){
     return date // today at the chosen time
 }
 
-const chosenTime = timeStringToDate("14:30"); // string → Date
-const valid = isPickupTimeValid(chosenTime, 20); // compare against now + 20 min
-console.log(valid); // true or false
-
 
 
 export function dateToTimeString(date){

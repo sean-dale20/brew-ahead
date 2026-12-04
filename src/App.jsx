@@ -3,8 +3,9 @@ import CoffeeCard from './coffeeCard';
 import { getEarliestPickup, dateToTimeString} from "./prep";
 import { db } from '../firebase';
 import Header from './header';
-import {Routes, Route} from 'react-router';
+import {Routes, Route, Navigate} from 'react-router';
 import MyOrders from './MyOrders';
+
 
 import { collection, getDocs } from 'firebase/firestore';
 
@@ -81,6 +82,7 @@ d.name.toLowerCase().includes(search.toLowerCase())
 
 
 <Routes>
+  <Route path='/' element={<Navigate to='/menu' replace />} /> {}
 <Route path='/menu' element={
 
 
