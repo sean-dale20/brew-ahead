@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { db } from "../firebase";
-import { collection, addDoc } from "firebase/firestore";
-
-
+import { collection, addDoc, doc, getDoc } from "firebase/firestore";
+import {getEarliestPickup, dateToTimeString} from "./prep";
 
 
 
@@ -15,7 +14,11 @@ export default function MyOrders({cart, remove}){
 const [phone, setPhone] = useState("");
 const [gcashRef, setGcashRef] = useState("");
 const [screenshot, setScreenshot] = useState(null);
+const [pickupTime, setPickupTime] = useState("");
+const [prepMinutes, setPrepMinutes] = useState(30);
 
+const earliest = getEarliestPickup(prepMinutes);
+const minTime = dateToTimeString(earliest);
 
 
 let total = 0;
@@ -24,7 +27,7 @@ cart.forEach((food) => {
     total = total + food.price
 })
 
-
+const allowedNumber = 11;
 
 async function placeOrder(){
     if(name.trim() === "" || phone.trim() === "" || gcashRef.trim() === ""){
@@ -35,11 +38,25 @@ async function placeOrder(){
         alert("please upload your payment screenshot.");
         return;
     }
+        if(pickupTime === "" ){
+    alert("please choose a pickuptime.")
+    return;
+}
+if(pickupTime < minTime){
+    alert("Earliest pickup is " + minTime + ". Please choose a later time.")
+    return;
+}
+if(phone.length !== allowedNumber){
+    alert("please enter a valid contact number")
+    return;
+}
+    
     try {
         await addDoc(collection(db, "orders"),{
             name: name,
             phone: phone,
             gcashRef: gcashRef,
+            pickupTime: pickupTime,
             total: total,
             items: cart.map((food) => ({name: food.name, price: food.price})),
             status: "pending",
@@ -54,7 +71,19 @@ async function placeOrder(){
 
 }
 
+useEffect(() =>{
+    async function fetchPrepMinutes() {
+        const ref = doc(db, "settings", "shop");
+const snapshot = await getDoc(ref);
 
+console.log(prepMinutes); // shows the current value each time the page renders
+if (snapshot.exists()){
+    setPrepMinutes(snapshot.data().prepMinutes);
+}
+
+    }
+        fetchPrepMinutes()
+}, [])
 
 
 
@@ -109,11 +138,20 @@ className="border border-stone-700 rounded-md p-1"
 
 />
 <input
-    placeholder="Phone"
+    placeholder="Phone (09123456789)"
     value={phone}
     onChange={(e) => setPhone(e.target.value)}
     className="border border-stone-600 rounded-md p-1"
 />
+<p className="mt-5 font-bold text-amber-600">PickupTIme</p>
+<input
+type="time"
+value={pickupTime}
+min={minTime}
+onChange={(e) => setPickupTime(e.target.value)}
+className="border border-stone-600 rounded-md p-1 w-fit"
+/>
+<p className="text-sm text-stone-500">Earliest pickup: {minTime}</p>
 <p  className="mt-8 font-bold text-amber-600">Payment screenshot</p>
 <input
     type="file"
